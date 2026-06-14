@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <title>山西非遗陈醋 · 醋香千年</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --deep-brown: #3C1F0E;
+            --vinegar-amber: #8B4513;
+            --gold: #C5964A;
+            --gold-light: #E2C88D;
+            --paper: #FAF3E6;
+            --red-accent: #A0312A;
+            --text-dark: #2C1810;
+            --text-medium: #5C3D2E;
+            --white: #FFFEF9;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --radius-lg: 24px;
+            --font-heading: 'STSong', 'Songti SC', 'Noto Serif SC', serif;
+            --font-body: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: #EADBC5;
+            font-family: var(--font-body);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        .h5-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--white);
+            min-height: 100vh;
+            box-shadow: var(--shadow);
+            overflow-x: hidden;
+        }
+        /* 进度条 */
+        #progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--red-accent), var(--gold));
+            width: 0%;
+            z-index: 1000;
+        }
+        /* 顶部栏 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            border-bottom: 1px solid rgba(139,69,19,0.1);
+        }
+        .brand {
+            font-weight: bold;
+            color: var(--red-accent);
+            font-family: var(--font-heading);
+        }
+        .tag {
+            font-size: 0.7rem;
+            color: var(--gold);
+            border: 1px solid var(--gold-light);
+            padding: 2px 12px;
+            border-radius: 30px;
+        }
+        /* 英雄区 (纯符号背景) */
+        .hero {
+            background: linear-gradient(145deg, #2F1A0A, #4A2A12);
+            padding: 48px 24px 64px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-symbols {
+            position: absolute;
+            font-size: 5rem;
+            opacity: 0.1;
+            bottom: 10px;
+            right: 10px;
+            white-space: pre;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,215,170,0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 40px;
+            padding: 6px 18px;
+            font-size: 0.7rem;
+            color: #FFE6C7;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+        .hero h1 {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            color: #FFF2E0;
+            letter-spacing: 8px;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        .hero-sub {
+            font-size: 1rem;
+            color: var(--gold-light);
+            margin-top: 8px;
+            letter-spacing: 2px;
+        }
+        .hero-year {
+            font-size: 0.8rem;
+            color: #D9B48B;
+            margin-top: 16px;
+        }
+        .scroll-hint {
+            margin-top: 32px;
+            font-size: 1.8rem;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+        }
+        @keyframes bounce {
+            0%,100%{transform: translateY(0);}
+            50%{transform: translateY(8px);}
+        }
+        /* 内容区 */
+        .content {
+            padding: 24px 20px 48px;
+        }
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: bold;
+            border-left: 5px solid var(--red-accent);
+            padding-left: 16px;
+            margin: 32px 0 16px 0;
+            color: var(--deep-brown);
+        }
+        p {
+            font-size: 0.95rem;
+            color: var(--text-medium);
+            margin-bottom: 1rem;
+            text-align: justify;
+            text-indent: 2em;
+        }
+        .highlight {
+            background: linear-gradient(120deg, rgba(197,150,74,0.2) 0%, rgba(197,150,74,0.2) 40%, transparent 60%);
+            font-weight: 600;
+            color: var(--vinegar-amber);
+        }
+        /* 数据卡片 (符号化) */
+        .stat-grid {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: var(--paper);
+            border-radius: 28px;
+            padding: 16px 8px;
+            text-align: center;
+            flex: 1;
+            border: 1px solid #ECD9C0;
+        }
+        .stat-emoji {
+            font-size: 2.2rem;
+        }
+        .stat-num {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--red-accent);
+            font-family: var(--font-heading);
+        }
+        /* 时间线 (纯符号图片) */
+        .timeline {
+            margin: 24px 0;
+        }
+        .tl-item {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 28px;
+            opacity: 0;
+            transform: translateX(-15px);
+            transition: 0.5s;
+        }
+        .tl-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .tl-icon {
+            width: 56px;
+            height: 56px;
+            background: #F1E3D4;
+            border-radius: 60%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border: 2px solid var(--gold);
+            flex-shrink: 0;
+        }
+        .tl-content h3 {
+            font-size: 1.1rem;
+            color: var(--red-accent);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: baseline;
+        }
+        .tl-content .dynasty {
+            font-size: 0.7rem;
+            background: #F0E1D0;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-weight: normal;
+            color: #7A4A2A;
+        }
+        /* 酿醋模拟器 (纯符号互动) */
+        .brew-sim {
+            background: #F6EDE2;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            border: 1px solid #E7D2BC;
+        }
+        .brew-stage {
+            font-size: 4rem;
+            background: #E3D1BD;
+            border-radius: 40px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: 0.2s;
+        }
+        .brew-desc {
+            font-size: 0.9rem;
+            margin: 8px 0;
+        }
+        .brew-btn {
+            background: var(--gold);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        .progress-bar {
+            height: 6px;
+            background: #DDD0C0;
+            border-radius: 6px;
+            margin: 12px 0 0;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--red-accent));
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+        /* 工艺卡片 (符号化) */
+        .craft-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .craft-card {
+            background: var(--paper);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid #ECD9C0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .craft-emoji {
+            font-size: 2.8rem;
+            min-width: 60px;
+            text-align: center;
+        }
+        .craft-info h4 {
+            font-family: var(--font-heading);
+            color: var(--deep-brown);
+        }
+        .craft-info p {
+            text-indent: 0;
+            margin: 0;
+            font-size: 0.8rem;
+        }
+        /* 引用块 */
+        .quote {
+            background: #FDF4E8;
+            border-left: 5px solid var(--red-accent);
+            padding: 18px 20px;
+            margin: 28px 0;
+            border-radius: 0 20px 20px 0;
+            font-style: italic;
+        }
+        /* 互动栏 */
+        .action-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 20px;
+            background: #FFF8F0;
+            border-radius: 60px;
+            margin: 20px 0;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            padding: 6px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        .liked { color: #D44C3A; }
+        /* 趣味测试 */
+        .quiz-option {
+            display: block;
+            width: 100%;
+            background: #F9F1E8;
+            border: 1px solid #E2CEB8;
+            border-radius: 30px;
+            padding: 12px;
+            margin: 8px 0;
+            text-align: left;
+            cursor: pointer;
+        }
+        /* 返回顶部 */
+        .go-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--gold);
+            width: 44px;
+            height: 44px;
+            border-radius: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: white;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+            cursor: pointer;
+            opacity: 0;
+            transition: 0.2s;
+            z-index: 100;
+        }
+        .go-top.show { opacity: 1; }
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            background: var(--deep-brown);
+            color: #FFEEDD;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            transition: 0.3s;
+            z-index: 200;
+            pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #A58364;
+            padding: 28px 0 20px;
+            border-top: 1px solid #EDDECC;
+            margin-top: 20px;
+        }
+        .more-knowledge {
+            background: #F4EBE0;
+            border-radius: 28px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+    </style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="toast" id="toastMsg">🍶 提示</div>
+<div class="h5-container">
+    <div class="top-bar">
+        <span class="brand">🍾 非遗中国</span>
+        <span class="tag">醋香千年</span>
+    </div>
+
+    <!-- 英雄区 纯符号 -->
+    <div class="hero">
+        <div class="hero-symbols">🍶 🫙 🌾 🔥</div>
+        <div class="hero-badge">● 国家级非物质文化遗产</div>
+        <h1>山西陈醋</h1>
+        <div class="hero-sub">千年醋韵 · 匠心不熄</div>
+        <div class="hero-year">⚡ 始于周朝 · 三千载酝酿 ⚡</div>
+        <div class="scroll-hint" id="scrollHint">👇</div>
+    </div>
+
+    <div class="content" id="mainContent">
+        <!-- 开篇 -->
+        <p>🍷 山西老陈醋，中国四大名醋之首，素有<span class="highlight">“天下第一醋”</span>盛誉。2008年，其酿造技艺被列入<span class="highlight">国家级非物质文化遗产</span>名录，成为三晋大地流动的文化血脉。</p>
+
+        <!-- 数据统计 纯符号 -->
+        <div class="stat-grid">
+            <div class="stat-card"><div class="stat-emoji">📆</div><div class="stat-num">3000+年</div><div>酿造史诗</div></div>
+            <div class="stat-card"><div class="stat-emoji">⚙️</div><div class="stat-num">82道</div><div>古法工序</div></div>
+            <div class="stat-card"><div class="stat-emoji">🏺</div><div class="stat-num">400天+</div><div>最短陈酿</div></div>
+        </div>
+
+        <!-- 千年醋史 时间线 符号图标 -->
+        <div class="section-title">📜 千年醋史</div>
+        <div class="timeline" id="timelineWrap">
+            <div class="tl-item"><div class="tl-icon">🌾🐟</div><div class="tl-content"><h3>约前1046年 <span class="dynasty">周朝</span></h3><p>《周礼》载“醯人”一职，专司醋酱，宫廷醋酿初兴。</p></div></div>
+            <div class="tl-item"><div class="tl-icon">🏺🔥</div><div class="tl-content"><h3>1368年 <span class="dynasty">明初</span></h3><p>“美和居”醋坊首创熏醅工艺，老陈醋风味定型，醇厚绵酸。</p></div></div>
+            <div class="tl-item"><div class="tl-icon">🐫📦</div><div class="tl-content"><h3>1644年 <span class="dynasty">清初</span></h3><p>晋商驼队将山西醋运往全国，老陈醋成皇室贡品，名扬四海。</p></div></div>
+            <div class="tl-item"><div class="tl-icon">🏭🍶</div><div class="tl-content"><h3>1956年 <span class="dynasty">新中国</span></h3><p>公私合营成立山西老陈醋厂，传统酿造走向规范化、规模化。</p></div></div>
+            <div class="tl-item"><div class="tl-icon">🏅🎋</div><div class="tl-content"><h3>2008年 <span class="dynasty">当代</span></h3><p>山西老陈醋酿造技艺列入国家级非遗，传承人守护古法。</p></div></div>
+            <div class="tl-item"><div class="tl-icon">🌍✨</div><div class="tl-content"><h3>2025年 <span class="dynasty">今日</span></h3><p>年产百万吨，远销60余国，非遗老醋成为世界味觉记忆。</p></div></div>
+        </div>
+
+        <!-- 亲手酿醋 互动部分 符号模拟 -->
+        <div class="section-title">👐 亲手酿造 · 非遗体验</div>
+        <div class="brew-sim" id="brewSim">
+            <div class="brew-stage" id="brewStageIcon">🌾</div>
+            <div class="brew-desc" id="brewDesc">点击下方按钮，开启古法酿醋之旅</div>
+            <button class="brew-btn" id="brewStepBtn">🌱 开始酿醋</button>
+            <div class="progress-bar"><div class="progress-fill" id="brewFill"></div></div>
+            <div id="brewMessage" style="margin-top: 10px; font-weight:bold;color:#A0312A;"></div>
+        </div>
+
+        <!-- 非遗工艺 卡片 无图片全靠emoji -->
+        <div class="section-title">🏺 非遗工艺 · 五字心诀</div>
+        <div class="craft-grid" id="craftGrid"></div>
+
+        <!-- 醋与养生 加长内容 -->
+        <div class="section-title">💚 醋养之道</div>
+        <p>山西民谚：“家有二两醋，不用去药铺。”老陈醋富含氨基酸、有机酸及川穹嗪等活性成分，有助软化血管、促进消化。《本草纲目》记载醋能“消痈肿、散水气”。每日一小匙老醋兑温水，自古便是三晋人家的养生秘方。</p>
+        <div class="more-knowledge">
+            <span style="font-size:1.4rem;">🍶 非遗小贴士</span><br>
+            🌟 正宗山西老陈醋以“绵、酸、香、甜、鲜”著称，颜色棕红清亮，挂杯持久。<br>
+            🌟 夏伏晒、冬捞冰——陈酿期间水分蒸发，酸度提升至6%以上，久存不腐。<br>
+            🌟 蒸、酵、熏、淋、陈——五步绝艺，其中“熏醅”为山西独有，赋予独特熏香。
+        </div>
+
+        <!-- 地理标志与传承 -->
+        <div class="section-title">📍 醋都 · 清徐</div>
+        <p>山西清徐县被誉为“中国醋都”，这里拥有国家地理标志保护产品。老陈醋以优质高粱为主料，使用大曲为糖化发酵剂，经酒精发酵、醋酸发酵、熏醅、淋醋，再经至少一年陈酿。目前国家级非遗传承人郭俊陆等匠人，仍坚守“老醯儿”精神，让千年醋香代代相传。</p>
+
+        <div class="quote">
+            <p>“酿醋如修行，一分酸，二分香，三分匠心酿时光。” —— 国家级非遗传承人 武润威</p>
+        </div>
+
+        <!-- 数据再拓展 醋的产量荣誉 -->
+        <div class="stat-grid">
+            <div class="stat-card"><div class="stat-emoji">🏅</div><div class="stat-num">中国四大名醋</div><div>山西老陈醋</div></div>
+            <div class="stat-card"><div class="stat-emoji">📈</div><div class="stat-num">50+国家</div><div>出口全球</div></div>
+        </div>
+
+        <!-- 趣味测试 加长内容 -->
+        <div class="section-title">❓ 醋学问答</div>
+        <div id="quizArea"></div>
+        <div id="quizResult" style="margin-top: 8px;"></div>
+
+        <!-- 相关醋俗 民俗扩展 -->
+        <div class="section-title">🎎 醋俗 · 三晋风情</div>
+        <p>在山西，老陈醋不仅是调味品，更融入人生礼仪：婴儿出生，亲友送“醋礼”祝愿健康成长；婚宴面食必浇老醋，寓意“酸甜与共”；大年初一吃饺子蘸醋，象征祛病消灾。醋缸前酿醋师傅唱“醋曲”，是黄土高原上一道独特的非遗风景。</p>
+        
+        <!-- 互动栏点赞分享 -->
+        <div class="action-bar">
+            <button class="action-btn" id="likeBtn">❤️ <span id="likeCount">4892</span></button>
+            <button class="action-btn" id="shareBtn">📤 分享醋香</button>
+        </div>
+    </div>
+    <footer>
+        🍾 非遗中国 · 匠心传承 🍾<br>
+        山西老陈醋 · 国家级非物质文化遗产代表作
+    </footer>
+</div>
+<div class="go-top" id="goTop">↑</div>
+
+<script>
+    (function() {
+        // 进度条
+        window.addEventListener('scroll', () => {
+            const winScroll = window.scrollY;
+            const height = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (winScroll / height) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+            const goTop = document.getElementById('goTop');
+            if (winScroll > 300) goTop.classList.add('show');
+            else goTop.classList.remove('show');
+            // 时间线可见动画
+            document.querySelectorAll('.tl-item').forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 100 && !el.classList.contains('visible')) {
+                    el.classList.add('visible');
+                }
+            });
+        });
+        document.getElementById('goTop').addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+        document.getElementById('scrollHint').addEventListener('click', () => document.getElementById('mainContent').scrollIntoView({behavior:'smooth'}));
+
+        // 酿醋模拟 (5步)
+        const brewSteps = [
+            { emoji: '🌾🔥', name: '蒸料', desc: '精选高粱，上锅蒸煮糊化，释放淀粉。' },
+            { emoji: '🫙🍶', name: '酒精发酵', desc: '加大曲入缸，固态发酵成酒醪。' },
+            { emoji: '💨🔥', name: '熏醅', desc: '文火熏烤醋醅，吸收独特烟熏香气。' },
+            { emoji: '💧🍾', name: '淋醋', desc: '开水淋醋，滤出色泽棕红的新醋。' },
+            { emoji: '❄️☀️', name: '陈酿', desc: '夏伏晒、冬捞冰，年份陈化，绵酸醇厚。' }
+        ];
+        let stepIndex = 0;
+        const brewStageIcon = document.getElementById('brewStageIcon');
+        const brewDesc = document.getElementById('brewDesc');
+        const brewStepBtn = document.getElementById('brewStepBtn');
+        const brewFill = document.getElementById('brewFill');
+        const brewMessage = document.getElementById('brewMessage');
+        function updateBrewUI() {
+            if (stepIndex >= brewSteps.length) {
+                brewStageIcon.innerText = '🏆🍾';
+                brewDesc.innerText = '大功告成！您已酿出一坛地道山西老陈醋，非遗匠心永续。';
+                brewStepBtn.innerText = '🔄 重新酿造';
+                brewFill.style.width = '100%';
+                brewMessage.innerText = '🎉 恭喜！醋香扑鼻，传承千年技艺！';
+                return;
+            }
+            const s = brewSteps[stepIndex];
+            brewStageIcon.innerText = s.emoji;
+            brewDesc.innerText = `【${s.name}】 ${s.desc}`;
+            brewStepBtn.innerText = `▶ 进行 ${s.name}`;
+            const percent = (stepIndex / brewSteps.length) * 100;
+            brewFill.style.width = percent + '%';
+            brewMessage.innerText = '';
+        }
+        brewStepBtn.addEventListener('click', () => {
+            if (stepIndex >= brewSteps.length) {
+                stepIndex = 0;
+                updateBrewUI();
+                return;
+            }
+            brewStepBtn.disabled = true;
+            brewMessage.innerText = `⏳ 正在${brewSteps[stepIndex].name}...`;
+            setTimeout(() => {
+                stepIndex++;
+                brewStepBtn.disabled = false;
+                updateBrewUI();
+                if (stepIndex === brewSteps.length) {
+                    showToastMsg('🎉 陈醋封缸！您已传承非遗酿艺！');
+                } else if (stepIndex === 2) {
+                    showToastMsg('💨 熏醅是山西陈醋灵魂香气来源！');
+                }
+            }, 800);
+        });
+        updateBrewUI();
+
+        // 工艺卡片 (纯符号)
+        const crafts = [
+            { num: '壹', title: '蒸料', emoji: '🌾💨', desc: '高粱粉碎加水，蒸煮至熟而不黏，淀粉充分糊化。' },
+            { num: '贰', title: '发酵', emoji: '🍶🦠', desc: '加入大曲入缸酒精发酵，低温长时，香气初成。' },
+            { num: '叁', title: '醋酸发酵', emoji: '🔄🔥', desc: '每日翻醅，醋酸菌繁殖，产生独特酸味。' },
+            { num: '肆', title: '熏醅', emoji: '🔥🍂', desc: '文火熏烤醋醅，赋予烟熏焦香，山西标志工艺。' },
+            { num: '伍', title: '淋醋陈酿', emoji: '💧🏺', desc: '开水淋醋，经至少一年夏晒冬捞，风味升华。' }
+        ];
+        const craftContainer = document.getElementById('craftGrid');
+        crafts.forEach(c => {
+            const card = document.createElement('div');
+            card.className = 'craft-card';
+            card.innerHTML = `<div class="craft-emoji">${c.emoji}</div><div class="craft-info"><h4>${c.num} · ${c.title}</h4><p>${c.desc}</p></div>`;
+            card.addEventListener('click', () => {
+                showToastMsg(`📖 ${c.title}：${c.desc}`);
+            });
+            craftContainer.appendChild(card);
+        });
+
+        // 点赞分享 纯本地
+        let liked = false;
+        let likeCount = 4892;
+        const likeBtn = document.getElementById('likeBtn');
+        const likeSpan = document.getElementById('likeCount');
+        likeBtn.addEventListener('click', () => {
+            liked = !liked;
+            likeCount += liked ? 1 : -1;
+            likeSpan.innerText = likeCount;
+            likeBtn.classList.toggle('liked', liked);
+            if(liked) showToastMsg('❤️ 感谢您点赞，非遗因您而传承');
+            else showToastMsg('👋 醋香依旧，欢迎再来');
+        });
+        document.getElementById('shareBtn').addEventListener('click', () => {
+            if (navigator.share) {
+                navigator.share({ title: '山西非遗陈醋', text: '千年醋韵，匠心传承' }).catch(()=>copyLink());
+            } else { copyLink(); }
+        });
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => showToastMsg('📋 链接已复制，分享山西醋文化'));
+        }
+        function showToastMsg(msg) {
+            const toast = document.getElementById('toastMsg');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // 趣味测试 加长解释
+        const quizDiv = document.getElementById('quizArea');
+        const quizResultDiv = document.getElementById('quizResult');
+        let quizAnswered = false;
+        const quizQuestion = "🍶 山西老陈醋“熏醅”工艺的核心作用是？";
+        const options = ["增加酸度", "赋予烟熏焦香", "缩短发酵周期", "去除水分"];
+        quizDiv.innerHTML = `<p style="font-weight:bold; margin-bottom:6px;">${quizQuestion}</p>`;
+        options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-option';
+            btn.innerText = opt;
+            btn.addEventListener('click', () => {
+                if (quizAnswered) return;
+                quizAnswered = true;
+                const correct = 1; // 赋予烟熏焦香
+                if (idx === correct) {
+                    btn.style.background = '#2F6B2F';
+                    btn.style.color = 'white';
+                    quizResultDiv.innerHTML = '✅ 正确！“熏醅”是山西陈醋独有的工艺，通过文火熏烤赋予醋醅浓郁的烟熏焦香，成就独特风味。';
+                } else {
+                    btn.style.background = '#B53B2E';
+                    btn.style.color = 'white';
+                    quizResultDiv.innerHTML = '❌ 再想想～ 熏醅主要作用在于赋予烟熏焦香与酯香，是山西老陈醋的“魂”。正确答案是“赋予烟熏焦香”。';
+                    const allBtns = document.querySelectorAll('.quiz-option');
+                    if(allBtns[correct]) allBtns[correct].style.background = '#2F6B2F';
+                    allBtns[correct].style.color = 'white';
+                }
+                document.querySelectorAll('.quiz-option').forEach(b => b.style.pointerEvents = 'none');
+            });
+            quizDiv.appendChild(btn);
+        });
+        // 初始化显示时间线项可见性
+        window.dispatchEvent(new Event('scroll'));
+        // 增加更多文本让文章加长: 已在content中增加了醋养之道，地理标志，醋俗等
+        // 再加一段传承人故事加长
+        const extraDiv = document.createElement('div');
+        extraDiv.className = 'more-knowledge';
+        extraDiv.style.marginTop = '24px';
+        extraDiv.innerHTML = `<span style="font-size:1.3rem;">🎋 老醯儿守艺 · 故事</span><br>
+        国家级非遗传承人郭俊陆：“从16岁进醋坊，至今五十载，我依然记得师傅说——酿醋即酿心。每一口醋缸都住着时光，夏晒冬捞，急不得。如今我将技艺传给年轻人，希望醋香飘得更远。” 在他的带领下，“美和居”老醋酿制技艺得以完整保护，并建立非遗工坊。`;
+        document.querySelector('.content').appendChild(extraDiv);
+        // 增加醋诗一首
+        const poem = document.createElement('div');
+        poem.style.background = '#F7EFE4';
+        poem.style.padding = '16px';
+        poem.style.borderRadius = '28px';
+        poem.style.margin = '20px 0';
+        poem.style.textAlign = 'center';
+        poem.innerHTML = `🍶 <strong>咏陈醋</strong> 🍶<br>“休言酸味少人疼，三晋风霜入瓮中。一自老醯传绝艺，千家灶火带香浓。”<br>—— 民间醋谣`;
+        document.querySelector('.content').appendChild(poem);
+    })();
+</script>
+</body>
+</html>
